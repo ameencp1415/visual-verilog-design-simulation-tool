@@ -1,0 +1,27 @@
+{
+    "name": "MyDesign",
+    "instances": [
+        {
+            "id": "node_1",
+            "module_name": "adder",
+            "instance_name": "u1",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "id": "node_2",
+            "module_name": "adder",
+            "instance_name": "u2",
+            "x": 0,
+            "y": 0
+        }
+    ],
+    "connections": [
+        {
+            "source_instance": "u1",
+            "source_port": "sum",
+            "target_instance": "u2",
+            "target_port": "a"
+        }
+    ]
+}
