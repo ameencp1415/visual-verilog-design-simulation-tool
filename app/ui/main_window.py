@@ -7,10 +7,11 @@ Main application window.
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMainWindow
 
-from app.ui.menu_bar import AppMenuBar
-from app.ui.tool_bar import AppToolBar
-from app.ui.status_bar import AppStatusBar
 from app.ui.canvas_widget import CanvasWidget
+from app.ui.library.module_library import ModuleLibrary
+from app.ui.menu_bar import AppMenuBar
+from app.ui.status_bar import AppStatusBar
+from app.ui.tool_bar import AppToolBar
 
 
 class MainWindow(QMainWindow):
@@ -33,7 +34,9 @@ class MainWindow(QMainWindow):
     def _create_window(self):
 
         self.setWindowTitle("Visual Verilog Tool")
+
         self.resize(1400, 900)
+
         self.setMinimumSize(1000, 700)
 
     # --------------------------------------------------
@@ -43,7 +46,9 @@ class MainWindow(QMainWindow):
     def _create_widgets(self):
 
         self.menu = AppMenuBar(self)
+
         self.toolbar = AppToolBar(self)
+
         self.status = AppStatusBar(self)
 
         self.canvas = CanvasWidget(
@@ -52,6 +57,8 @@ class MainWindow(QMainWindow):
             self,
         )
 
+        self.module_library = ModuleLibrary(self)
+
     # --------------------------------------------------
     # Layout
     # --------------------------------------------------
@@ -59,9 +66,20 @@ class MainWindow(QMainWindow):
     def _setup_layout(self):
 
         self.setMenuBar(self.menu)
-        self.addToolBar(Qt.TopToolBarArea, self.toolbar)
+
+        self.addToolBar(
+            Qt.TopToolBarArea,
+            self.toolbar,
+        )
+
         self.setCentralWidget(self.canvas)
+
         self.setStatusBar(self.status)
+
+        self.addDockWidget(
+            Qt.LeftDockWidgetArea,
+            self.module_library,
+        )
 
     # --------------------------------------------------
     # Signals
@@ -71,7 +89,9 @@ class MainWindow(QMainWindow):
 
         # ---------------- File ----------------
 
-        self.menu.exit_action.triggered.connect(self.close)
+        self.menu.exit_action.triggered.connect(
+            self.close
+        )
 
         # ---------------- Insert ----------------
 
@@ -110,9 +130,3 @@ class MainWindow(QMainWindow):
         self.menu.redo_action.triggered.connect(
             self.undo_stack.redo
         )
-
-        # --------------------------------------------------
-        # Zoom actions will be connected later after
-        # GraphicsView implements zoom_in(),
-        # zoom_out(), and reset_zoom().
-        # --------------------------------------------------

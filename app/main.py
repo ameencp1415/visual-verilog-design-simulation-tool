@@ -1,8 +1,10 @@
 """
 main.py
 
-Entry point of the Visual Verilog Tool.
+Application entry point.
 """
+
+import sys
 
 from app.core.application import Application
 
@@ -11,7 +13,7 @@ def main():
 
     application = Application()
 
-    return application.run()
+    sys.exit(application.run())
 
 
 if __name__ == "__main__":
