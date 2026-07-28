@@ -4,11 +4,12 @@ canvas_widget.py
 Central canvas widget.
 """
 
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 from app.graph.commands import AddNodeCommand, DeleteNodeCommand
 from app.graph.models.node_model import NodeModel
+from app.graph.models.port_model import PortModel as GraphPortModel
+from app.graph.models.enums import PortDirection as GraphPortDirection
 from app.graph.nodes.node_item import NodeItem
 from app.graph.scene.graphics_scene import GraphicsScene
 from app.graph.view.graphics_view import GraphicsView
@@ -24,15 +25,34 @@ class CanvasWidget(QWidget):
         self.undo_stack = undo_stack
         self.clipboard = clipboard
 
+        self.repository = None
+
         self._node_counter = 1
 
         self._create_widgets()
         self._create_layout()
 
+    # --------------------------------------------------
+    # Repository
+    # --------------------------------------------------
+
+    def set_repository(self, repository):
+        self.repository = repository
+
+    # --------------------------------------------------
+    # Widgets
+    # --------------------------------------------------
+
     def _create_widgets(self):
 
         self.scene = GraphicsScene()
-        self.view = GraphicsView(self.scene)
+
+        self.view = GraphicsView(
+            self.scene,
+            self,
+        )
+
+    # --------------------------------------------------
 
     def _create_layout(self):
 
@@ -46,13 +66,67 @@ class CanvasWidget(QWidget):
         self.setLayout(layout)
 
     # --------------------------------------------------
-    # Node Operations
+    # Module Placement
+    # --------------------------------------------------
+
+    def create_module_node(
+        self,
+        module_name,
+        x,
+        y,
+    ):
+
+        if self.repository is None:
+            return
+
+        module = self.repository.get_module(module_name)
+
+        if module is None:
+            return
+
+        node_model = NodeModel(
+            name=module.name,
+            instance_name=f"u{self._node_counter}",
+            module=module,
+            x=x,
+            y=y,
+        )
+
+        #
+        # HDL Port -> Graph Port conversion
+        #
+
+        for port in module.ports:
+
+            graph_port = GraphPortModel(
+                name=port.name,
+                direction=GraphPortDirection[
+                    port.direction.name
+                ],
+            )
+
+            node_model.add_port(graph_port)
+
+        node = NodeItem(node_model)
+
+        self.undo_stack.push(
+            AddNodeCommand(
+                self.scene,
+                node,
+            )
+        )
+
+        self._node_counter += 1
+
+    # --------------------------------------------------
+    # Manual Node (existing)
     # --------------------------------------------------
 
     def add_node(self):
 
         model = NodeModel(
             name=f"Node {self._node_counter}",
+            instance_name=f"u{self._node_counter}",
             x=40 * self._node_counter,
             y=40 * self._node_counter,
         )
@@ -60,10 +134,15 @@ class CanvasWidget(QWidget):
         node = NodeItem(model)
 
         self.undo_stack.push(
-            AddNodeCommand(self.scene, node)
+            AddNodeCommand(
+                self.scene,
+                node,
+            )
         )
 
         self._node_counter += 1
+
+    # --------------------------------------------------
 
     def delete_selected(self):
 
@@ -124,13 +203,8 @@ class CanvasWidget(QWidget):
             node.setSelected(True)
 
     # --------------------------------------------------
-    # Duplicate
-    # --------------------------------------------------
 
     def duplicate_selected(self):
-        """
-        Duplicate the currently selected nodes.
-        """
 
         self.copy_selected()
         self.paste()

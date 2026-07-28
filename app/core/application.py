@@ -57,10 +57,14 @@ class Application:
         )
 
         # --------------------------------------------------
-        # Module Library
+        # Inject Shared Repository
         # --------------------------------------------------
 
         self.main_window.module_library.set_repository(
+            self.module_repository
+        )
+
+        self.main_window.canvas.set_repository(
             self.module_repository
         )
 

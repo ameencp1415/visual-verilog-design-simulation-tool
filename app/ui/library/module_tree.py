@@ -3,15 +3,19 @@ module_tree.py
 """
 
 from collections import defaultdict
+import json
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QMimeData
+from PySide6.QtGui import QDrag
 from PySide6.QtWidgets import QTreeWidget, QTreeWidgetItem
 
 
 class ModuleTree(QTreeWidget):
     """
-    Tree widget that displays modules from a ModuleRepository.
+    Tree widget displaying HDL modules.
     """
+
+    MIME_TYPE = "application/x-verilog-module"
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -25,18 +29,12 @@ class ModuleTree(QTreeWidget):
     # --------------------------------------------------
 
     def set_repository(self, repository):
-        """
-        Assign the module repository and rebuild the tree.
-        """
         self._repository = repository
         self.populate()
 
     # --------------------------------------------------
 
     def populate(self):
-        """
-        Populate the tree from the repository.
-        """
 
         self.clear()
 
@@ -50,26 +48,55 @@ class ModuleTree(QTreeWidget):
 
         for category_name in sorted(categories.keys()):
 
-            category_item = QTreeWidgetItem(self)
-            category_item.setText(0, category_name)
-            category_item.setExpanded(True)
+            category = QTreeWidgetItem(self)
+            category.setText(0, category_name)
+            category.setExpanded(True)
 
-            modules = sorted(
+            for module in sorted(
                 categories[category_name],
-                key=lambda m: m.name.lower()
-            )
+                key=lambda m: m.name.lower(),
+            ):
 
-            for module in modules:
-
-                item = QTreeWidgetItem(category_item)
-
+                item = QTreeWidgetItem(category)
                 item.setText(0, module.name)
-
                 item.setData(
                     0,
                     Qt.UserRole,
                     module,
                 )
+
+    # --------------------------------------------------
+    # Drag Support
+    # --------------------------------------------------
+
+    def startDrag(self, supportedActions):
+
+        item = self.currentItem()
+
+        if item is None:
+            return
+
+        module = item.data(0, Qt.UserRole)
+
+        if module is None:
+            return
+
+        mime = QMimeData()
+
+        payload = {
+            "name": module.name,
+            "category": module.category,
+        }
+
+        mime.setData(
+            self.MIME_TYPE,
+            json.dumps(payload).encode(),
+        )
+
+        drag = QDrag(self)
+        drag.setMimeData(mime)
+
+        drag.exec(Qt.CopyAction)
 
     # --------------------------------------------------
 
@@ -83,7 +110,7 @@ class ModuleTree(QTreeWidget):
 
             category = root.child(i)
 
-            visible_children = 0
+            visible = 0
 
             for j in range(category.childCount()):
 
@@ -94,11 +121,11 @@ class ModuleTree(QTreeWidget):
                 child.setHidden(not match)
 
                 if match:
-                    visible_children += 1
+                    visible += 1
 
-            category.setHidden(visible_children == 0)
+            category.setHidden(visible == 0)
 
-            if visible_children:
+            if visible:
                 category.setExpanded(True)
 
     # --------------------------------------------------

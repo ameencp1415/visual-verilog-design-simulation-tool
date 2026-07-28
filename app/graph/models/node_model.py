@@ -26,7 +26,11 @@ class NodeModel:
     Stores only graph data.
     """
 
+    # Display name shown on the node
     name: str
+
+    # HDL instance name (u1, u2, ...)
+    instance_name: str = ""
 
     x: float = 0.0
     y: float = 0.0
@@ -50,18 +54,12 @@ class NodeModel:
         x: float,
         y: float,
     ) -> None:
-        """
-        Set node position.
-        """
 
         self.x = x
         self.y = y
 
     @property
     def position(self) -> tuple[float, float]:
-        """
-        Return node position.
-        """
 
         return (self.x, self.y)
 
@@ -73,9 +71,6 @@ class NodeModel:
         self,
         port: "PortModel",
     ) -> None:
-        """
-        Add a port to this node.
-        """
 
         if port not in self.ports:
             port.node = self
@@ -85,9 +80,6 @@ class NodeModel:
         self,
         port: "PortModel",
     ) -> None:
-        """
-        Remove a port.
-        """
 
         if port in self.ports:
             port.node = None
@@ -97,9 +89,6 @@ class NodeModel:
         self,
         name: str,
     ) -> "PortModel | None":
-        """
-        Find a port by name.
-        """
 
         for port in self.ports:
             if port.name == name:
@@ -108,10 +97,7 @@ class NodeModel:
         return None
 
     @property
-    def input_ports(self) -> list["PortModel"]:
-        """
-        Return all input ports.
-        """
+    def input_ports(self):
 
         from .enums import PortDirection
 
@@ -122,10 +108,7 @@ class NodeModel:
         ]
 
     @property
-    def output_ports(self) -> list["PortModel"]:
-        """
-        Return all output ports.
-        """
+    def output_ports(self):
 
         from .enums import PortDirection
 
@@ -136,10 +119,7 @@ class NodeModel:
         ]
 
     @property
-    def inout_ports(self) -> list["PortModel"]:
-        """
-        Return all bidirectional ports.
-        """
+    def inout_ports(self):
 
         from .enums import PortDirection
 
@@ -150,19 +130,16 @@ class NodeModel:
         ]
 
     @property
-    def port_count(self) -> int:
-        """
-        Number of ports.
-        """
+    def port_count(self):
 
         return len(self.ports)
 
-    # ---------------------------------------------------------
+    def __repr__(self):
 
-    def __repr__(self) -> str:
         return (
             f"NodeModel("
             f"id='{self.id}', "
             f"name='{self.name}', "
+            f"instance='{self.instance_name}', "
             f"ports={len(self.ports)})"
         )
