@@ -4,12 +4,10 @@ canvas_widget.py
 Central canvas widget.
 """
 
-from PySide6.QtWidgets import QWidget, QVBoxLayout
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QVBoxLayout, QWidget
 
-from app.graph.commands import (
-    AddNodeCommand,
-    DeleteNodeCommand,
-)
+from app.graph.commands import AddNodeCommand, DeleteNodeCommand
 from app.graph.models.node_model import NodeModel
 from app.graph.nodes.node_item import NodeItem
 from app.graph.scene.graphics_scene import GraphicsScene
@@ -18,10 +16,13 @@ from app.graph.view.graphics_view import GraphicsView
 
 class CanvasWidget(QWidget):
 
-    def __init__(self, undo_stack, parent=None):
+    DUPLICATE_OFFSET = 30
+
+    def __init__(self, undo_stack, clipboard, parent=None):
         super().__init__(parent)
 
         self.undo_stack = undo_stack
+        self.clipboard = clipboard
 
         self._node_counter = 1
 
@@ -45,6 +46,8 @@ class CanvasWidget(QWidget):
         self.setLayout(layout)
 
     # --------------------------------------------------
+    # Node Operations
+    # --------------------------------------------------
 
     def add_node(self):
 
@@ -56,30 +59,81 @@ class CanvasWidget(QWidget):
 
         node = NodeItem(model)
 
-        command = AddNodeCommand(
-            self.scene,
-            node,
+        self.undo_stack.push(
+            AddNodeCommand(self.scene, node)
         )
 
-        self.undo_stack.push(command)
-
         self._node_counter += 1
-
-    # --------------------------------------------------
 
     def delete_selected(self):
 
         items = self.scene.selectedItems()
 
-        if not items:
+        if items:
+
+            self.undo_stack.push(
+                DeleteNodeCommand(
+                    self.scene,
+                    items,
+                )
+            )
+
+    # --------------------------------------------------
+    # Clipboard
+    # --------------------------------------------------
+
+    def copy_selected(self):
+
+        models = []
+
+        for item in self.scene.selectedItems():
+
+            if hasattr(item, "node_model"):
+                models.append(item.node_model)
+
+        self.clipboard.copy_nodes(models)
+
+    def cut_selected(self):
+
+        self.copy_selected()
+        self.delete_selected()
+
+    def paste(self):
+
+        pasted = self.clipboard.paste_nodes()
+
+        if not pasted:
             return
 
-        command = DeleteNodeCommand(
-            self.scene,
-            items,
-        )
+        self.scene.clearSelection()
 
-        self.undo_stack.push(command)
+        for model in pasted:
+
+            model.x += self.DUPLICATE_OFFSET
+            model.y += self.DUPLICATE_OFFSET
+
+            node = NodeItem(model)
+
+            self.undo_stack.push(
+                AddNodeCommand(
+                    self.scene,
+                    node,
+                )
+            )
+
+            node.setSelected(True)
+
+    # --------------------------------------------------
+    # Duplicate
+    # --------------------------------------------------
+
+    def duplicate_selected(self):
+        """
+        Duplicate the currently selected nodes.
+        """
+
+        self.copy_selected()
+        self.paste()
 
     # --------------------------------------------------
 

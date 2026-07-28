@@ -9,13 +9,11 @@ import sys
 from PySide6.QtGui import QUndoStack
 from PySide6.QtWidgets import QApplication
 
+from app.graph.clipboard import ClipboardManager
 from app.ui.main_window import MainWindow
 
 
 class Application:
-    """
-    Main application controller.
-    """
 
     def __init__(self):
 
@@ -25,10 +23,14 @@ class Application:
         self.qt_app.setApplicationVersion("1.0.0")
         self.qt_app.setOrganizationName("Visual Verilog")
 
-        # Global undo stack
         self.undo_stack = QUndoStack()
 
-        self.main_window = MainWindow(self.undo_stack)
+        self.clipboard = ClipboardManager()
+
+        self.main_window = MainWindow(
+            self.undo_stack,
+            self.clipboard,
+        )
 
     def run(self):
 

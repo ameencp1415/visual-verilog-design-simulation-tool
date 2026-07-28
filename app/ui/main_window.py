@@ -15,15 +15,20 @@ from app.ui.canvas_widget import CanvasWidget
 
 class MainWindow(QMainWindow):
 
-    def __init__(self, undo_stack):
+    def __init__(self, undo_stack, clipboard):
         super().__init__()
 
         self.undo_stack = undo_stack
+        self.clipboard = clipboard
 
         self._create_window()
         self._create_widgets()
         self._setup_layout()
         self._connect_signals()
+
+    # --------------------------------------------------
+    # Window
+    # --------------------------------------------------
 
     def _create_window(self):
 
@@ -31,15 +36,25 @@ class MainWindow(QMainWindow):
         self.resize(1400, 900)
         self.setMinimumSize(1000, 700)
 
+    # --------------------------------------------------
+    # Widgets
+    # --------------------------------------------------
+
     def _create_widgets(self):
 
         self.menu = AppMenuBar(self)
-
         self.toolbar = AppToolBar(self)
-
         self.status = AppStatusBar(self)
 
-        self.canvas = CanvasWidget(self.undo_stack, self)
+        self.canvas = CanvasWidget(
+            self.undo_stack,
+            self.clipboard,
+            self,
+        )
+
+    # --------------------------------------------------
+    # Layout
+    # --------------------------------------------------
 
     def _setup_layout(self):
 
@@ -48,15 +63,45 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self.canvas)
         self.setStatusBar(self.status)
 
+    # --------------------------------------------------
+    # Signals
+    # --------------------------------------------------
+
     def _connect_signals(self):
+
+        # ---------------- File ----------------
+
+        self.menu.exit_action.triggered.connect(self.close)
+
+        # ---------------- Insert ----------------
 
         self.menu.add_node_action.triggered.connect(
             self.canvas.add_node
         )
 
+        # ---------------- Edit ----------------
+
+        self.menu.copy_action.triggered.connect(
+            self.canvas.copy_selected
+        )
+
+        self.menu.cut_action.triggered.connect(
+            self.canvas.cut_selected
+        )
+
+        self.menu.paste_action.triggered.connect(
+            self.canvas.paste
+        )
+
+        self.menu.duplicate_action.triggered.connect(
+            self.canvas.duplicate_selected
+        )
+
         self.menu.delete_action.triggered.connect(
             self.canvas.delete_selected
         )
+
+        # ---------------- Undo / Redo ----------------
 
         self.menu.undo_action.triggered.connect(
             self.undo_stack.undo
@@ -66,6 +111,8 @@ class MainWindow(QMainWindow):
             self.undo_stack.redo
         )
 
-        self.menu.exit_action.triggered.connect(
-            self.close
-        )
+        # --------------------------------------------------
+        # Zoom actions will be connected later after
+        # GraphicsView implements zoom_in(),
+        # zoom_out(), and reset_zoom().
+        # --------------------------------------------------
