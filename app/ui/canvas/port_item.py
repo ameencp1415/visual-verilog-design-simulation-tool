@@ -5,12 +5,19 @@ from PySide6.QtWidgets import QGraphicsEllipseItem
 
 class PortItem(QGraphicsEllipseItem):
     """
-    Represents one connection point on a node.
+    Represents one graphical port.
     """
 
     RADIUS = 5
 
-    def __init__(self, name, direction, parent=None):
+    def __init__(
+        self,
+        name,
+        direction,
+        node_id=None,
+        parent=None
+    ):
+
         super().__init__(
             -self.RADIUS,
             -self.RADIUS,
@@ -20,7 +27,18 @@ class PortItem(QGraphicsEllipseItem):
         )
 
         self.name = name
+
         self.direction = direction
+
+        # -------------------------
+        # Logical Information
+        # -------------------------
+
+        self.node_id = node_id
+
+        self.port_id = f"{node_id}:{name}"
+
+        # -------------------------
 
         self.connected_wires = []
 
@@ -32,37 +50,44 @@ class PortItem(QGraphicsEllipseItem):
     # --------------------------------------------------
 
     def connection_point(self):
-        """
-        Returns the center of the port in scene coordinates.
-        """
-        return self.mapToScene(self.boundingRect().center())
+
+        return self.mapToScene(
+            self.boundingRect().center()
+        )
 
     # --------------------------------------------------
 
     def add_wire(self, wire):
+
         if wire not in self.connected_wires:
             self.connected_wires.append(wire)
 
     # --------------------------------------------------
 
     def remove_wire(self, wire):
+
         if wire in self.connected_wires:
             self.connected_wires.remove(wire)
 
     # --------------------------------------------------
 
     def update_connected_wires(self):
+
         for wire in self.connected_wires:
             wire.update_path()
 
     # --------------------------------------------------
 
     def hoverEnterEvent(self, event):
+
         self.setScale(1.3)
+
         super().hoverEnterEvent(event)
 
     # --------------------------------------------------
 
     def hoverLeaveEvent(self, event):
+
         self.setScale(1.0)
+
         super().hoverLeaveEvent(event)

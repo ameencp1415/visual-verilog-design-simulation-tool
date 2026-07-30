@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 from PySide6.QtCore import Qt, QRectF
 from PySide6.QtGui import QColor, QBrush, QPen, QFont
 from PySide6.QtWidgets import (
@@ -18,9 +20,22 @@ class NodeItem(QGraphicsItem):
     def __init__(self, title):
         super().__init__()
 
+        # ------------------------------------------------
+        # Logical Information
+        # ------------------------------------------------
+
+        self.node_id = str(uuid4())
+
+        self.module_name = title
+
+        self.instance_name = ""
+
+        # ------------------------------------------------
+
         self.title = title
 
         self.input_ports = []
+
         self.output_ports = []
 
         self.height = self.HEADER_HEIGHT + 40
@@ -72,7 +87,12 @@ class NodeItem(QGraphicsItem):
 
     def add_input_port(self, name):
 
-        port = PortItem(name, "input", self)
+        port = PortItem(
+            name=name,
+            direction="input",
+            node_id=self.node_id,
+            parent=self
+        )
 
         label = QGraphicsSimpleTextItem(name, self)
         label.setPos(18, 0)
@@ -85,13 +105,32 @@ class NodeItem(QGraphicsItem):
 
     def add_output_port(self, name):
 
-        port = PortItem(name, "output", self)
+        port = PortItem(
+            name=name,
+            direction="output",
+            node_id=self.node_id,
+            parent=self
+        )
 
         label = QGraphicsSimpleTextItem(name, self)
 
         self.output_ports.append((port, label))
 
         self.update_layout()
+
+    # ---------------------------------------------------------
+
+    def get_all_ports(self):
+
+        ports = []
+
+        for port, _ in self.input_ports:
+            ports.append(port)
+
+        for port, _ in self.output_ports:
+            ports.append(port)
+
+        return ports
 
     # ---------------------------------------------------------
 
