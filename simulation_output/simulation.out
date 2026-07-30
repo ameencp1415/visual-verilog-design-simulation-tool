@@ -1,0 +1,137 @@
+#! /c/Source/iverilog-install/bin/vvp
+:ivl_version "12.0 (devel)" "(s20150603-1539-g2693dd32b)";
+:ivl_delay_selection "TYPICAL";
+:vpi_time_precision - 12;
+:vpi_module "C:\iverilog\lib\ivl\system.vpi";
+:vpi_module "C:\iverilog\lib\ivl\vhdl_sys.vpi";
+:vpi_module "C:\iverilog\lib\ivl\vhdl_textio.vpi";
+:vpi_module "C:\iverilog\lib\ivl\v2005_math.vpi";
+:vpi_module "C:\iverilog\lib\ivl\va_math.vpi";
+S_000001939462a420 .scope module, "AND" "AND" 2 9;
+ .timescale 0 0;
+    .port_info 0 /INPUT 1 "A";
+    .port_info 1 /INPUT 1 "B";
+    .port_info 2 /OUTPUT 1 "Y";
+o000001939462ffb8 .functor BUFZ 1, C4<z>; HiZ drive
+o000001939462ffe8 .functor BUFZ 1, C4<z>; HiZ drive
+L_0000019394618220 .functor AND 1, o000001939462ffb8, o000001939462ffe8, C4<1>, C4<1>;
+v00000193945d71e0_0 .net "A", 0 0, o000001939462ffb8;  0 drivers
+v0000019394626860_0 .net "B", 0 0, o000001939462ffe8;  0 drivers
+v0000019394626900_0 .net "Y", 0 0, L_0000019394618220;  1 drivers
+S_000001939462a5b0 .scope module, "NOT" "NOT" 2 75;
+ .timescale 0 0;
+    .port_info 0 /INPUT 1 "A";
+    .port_info 1 /OUTPUT 1 "Y";
+o00000193946300d8 .functor BUFZ 1, C4<z>; HiZ drive
+L_0000019394617b90 .functor NOT 1, o00000193946300d8, C4<0>, C4<0>, C4<0>;
+v000001939462b1f0_0 .net "A", 0 0, o00000193946300d8;  0 drivers
+v000001939462b290_0 .net "Y", 0 0, L_0000019394617b90;  1 drivers
+S_000001939462aed0 .scope module, "OR" "OR" 2 20;
+ .timescale 0 0;
+    .port_info 0 /INPUT 1 "A";
+    .port_info 1 /INPUT 1 "B";
+    .port_info 2 /OUTPUT 1 "Y";
+o0000019394630198 .functor BUFZ 1, C4<z>; HiZ drive
+o00000193946301c8 .functor BUFZ 1, C4<z>; HiZ drive
+L_0000019394617f80 .functor OR 1, o0000019394630198, o00000193946301c8, C4<0>, C4<0>;
+v000001939462a740_0 .net "A", 0 0, o0000019394630198;  0 drivers
+v000001939462a7e0_0 .net "B", 0 0, o00000193946301c8;  0 drivers
+v0000019394624120_0 .net "Y", 0 0, L_0000019394617f80;  1 drivers
+S_000001939462b060 .scope module, "XNOR" "XNOR" 2 64;
+ .timescale 0 0;
+    .port_info 0 /INPUT 1 "A";
+    .port_info 1 /INPUT 1 "B";
+    .port_info 2 /OUTPUT 1 "Y";
+o00000193946302b8 .functor BUFZ 1, C4<z>; HiZ drive
+o00000193946302e8 .functor BUFZ 1, C4<z>; HiZ drive
+L_0000019394617dc0 .functor XOR 1, o00000193946302b8, o00000193946302e8, C4<0>, C4<0>;
+L_0000019394617e30 .functor NOT 1, L_0000019394617dc0, C4<0>, C4<0>, C4<0>;
+v0000019394623fe0_0 .net "A", 0 0, o00000193946302b8;  0 drivers
+v0000019394623cc0_0 .net "B", 0 0, o00000193946302e8;  0 drivers
+v0000019394623d60_0 .net "Y", 0 0, L_0000019394617e30;  1 drivers
+v0000019394624580_0 .net *"_ivl_0", 0 0, L_0000019394617dc0;  1 drivers
+S_0000019394626540 .scope module, "XOR" "XOR" 2 31;
+ .timescale 0 0;
+    .port_info 0 /INPUT 1 "A";
+    .port_info 1 /INPUT 1 "B";
+    .port_info 2 /OUTPUT 1 "Y";
+o0000019394630408 .functor BUFZ 1, C4<z>; HiZ drive
+o0000019394630438 .functor BUFZ 1, C4<z>; HiZ drive
+L_00000193946180d0 .functor XOR 1, o0000019394630408, o0000019394630438, C4<0>, C4<0>;
+v00000193946237c0_0 .net "A", 0 0, o0000019394630408;  0 drivers
+v0000019394623e00_0 .net "B", 0 0, o0000019394630438;  0 drivers
+v0000019394623860_0 .net "Y", 0 0, L_00000193946180d0;  1 drivers
+S_00000193946266d0 .scope module, "tb" "tb" 3 3;
+ .timescale -9 -12;
+v0000019394623f40_0 .var "u1_A", 0 0;
+v00000193946246c0_0 .var "u1_B", 0 0;
+v0000019394623a40_0 .var "u2_B", 0 0;
+v0000019394624080_0 .net "u2_Y", 0 0, L_0000019394617ff0;  1 drivers
+S_00000193946256c0 .scope module, "dut" "top" 3 11, 4 1 0, S_00000193946266d0;
+ .timescale 0 0;
+    .port_info 0 /INPUT 1 "u1_A";
+    .port_info 1 /INPUT 1 "u1_B";
+    .port_info 2 /INPUT 1 "u2_B";
+    .port_info 3 /OUTPUT 1 "u2_Y";
+v0000019394624440_0 .net "net_0", 0 0, L_0000019394617c00;  1 drivers
+v0000019394624620_0 .net "u1_A", 0 0, v0000019394623f40_0;  1 drivers
+v0000019394623900_0 .net "u1_B", 0 0, v00000193946246c0_0;  1 drivers
+v00000193946244e0_0 .net "u2_B", 0 0, v0000019394623a40_0;  1 drivers
+v00000193946239a0_0 .net "u2_Y", 0 0, L_0000019394617ff0;  alias, 1 drivers
+S_0000019394625850 .scope module, "u1" "NAND" 4 16, 2 42 0, S_00000193946256c0;
+ .timescale 0 0;
+    .port_info 0 /INPUT 1 "A";
+    .port_info 1 /INPUT 1 "B";
+    .port_info 2 /OUTPUT 1 "Y";
+L_0000019394618290 .functor AND 1, v0000019394623f40_0, v00000193946246c0_0, C4<1>, C4<1>;
+L_0000019394617c00 .functor NOT 1, L_0000019394618290, C4<0>, C4<0>, C4<0>;
+v00000193946241c0_0 .net "A", 0 0, v0000019394623f40_0;  alias, 1 drivers
+v0000019394624260_0 .net "B", 0 0, v00000193946246c0_0;  alias, 1 drivers
+v0000019394624300_0 .net "Y", 0 0, L_0000019394617c00;  alias, 1 drivers
+v0000019394623ea0_0 .net *"_ivl_0", 0 0, L_0000019394618290;  1 drivers
+S_0000019394627f80 .scope module, "u2" "NOR" 4 22, 2 53 0, S_00000193946256c0;
+ .timescale 0 0;
+    .port_info 0 /INPUT 1 "A";
+    .port_info 1 /INPUT 1 "B";
+    .port_info 2 /OUTPUT 1 "Y";
+L_0000019394617ea0 .functor OR 1, L_0000019394617c00, v0000019394623a40_0, C4<0>, C4<0>;
+L_0000019394617ff0 .functor NOT 1, L_0000019394617ea0, C4<0>, C4<0>, C4<0>;
+v0000019394623ae0_0 .net "A", 0 0, L_0000019394617c00;  alias, 1 drivers
+v00000193946243a0_0 .net "B", 0 0, v0000019394623a40_0;  alias, 1 drivers
+v0000019394623b80_0 .net "Y", 0 0, L_0000019394617ff0;  alias, 1 drivers
+v0000019394623c20_0 .net *"_ivl_0", 0 0, L_0000019394617ea0;  1 drivers
+    .scope S_00000193946266d0;
+T_0 ;
+    %pushi/vec4 0, 0, 1;
+    %store/vec4 v0000019394623f40_0, 0, 1;
+    %pushi/vec4 0, 0, 1;
+    %store/vec4 v00000193946246c0_0, 0, 1;
+    %pushi/vec4 0, 0, 1;
+    %store/vec4 v0000019394623a40_0, 0, 1;
+    %delay 10000, 0;
+    %pushi/vec4 1, 0, 1;
+    %store/vec4 v0000019394623f40_0, 0, 1;
+    %delay 10000, 0;
+    %pushi/vec4 1, 0, 1;
+    %store/vec4 v00000193946246c0_0, 0, 1;
+    %delay 10000, 0;
+    %pushi/vec4 1, 0, 1;
+    %store/vec4 v0000019394623a40_0, 0, 1;
+    %delay 10000, 0;
+    %delay 20000, 0;
+    %vpi_call 3 32 "$finish" {0 0 0};
+    %end;
+    .thread T_0;
+    .scope S_00000193946266d0;
+T_1 ;
+    %vpi_call 3 36 "$dumpfile", "wave.vcd" {0 0 0};
+    %vpi_call 3 37 "$dumpvars", 32'sb00000000000000000000000000000000, S_00000193946256c0 {0 0 0};
+    %end;
+    .thread T_1;
+# The file index is used to find the file name in the following table.
+:file_names 5;
+    "N/A";
+    "<interactive>";
+    "gate_library.v";
+    "tb_top.v";
+    "top.v";

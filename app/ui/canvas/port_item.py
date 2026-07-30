@@ -5,7 +5,9 @@ from PySide6.QtWidgets import QGraphicsEllipseItem
 
 class PortItem(QGraphicsEllipseItem):
     """
-    Represents one graphical port.
+    Visual port.
+
+    Connected to a backend Graph PortModel.
     """
 
     RADIUS = 5
@@ -26,24 +28,46 @@ class PortItem(QGraphicsEllipseItem):
             parent
         )
 
+        # -------------------------
+        # GUI Information
+        # -------------------------
+
         self.name = name
 
         self.direction = direction
 
-        # -------------------------
-        # Logical Information
-        # -------------------------
-
         self.node_id = node_id
 
-        self.port_id = f"{node_id}:{name}"
+        self.port_id = (
+            f"{node_id}:{name}"
+        )
+
+        # -------------------------
+        # Backend Graph Port
+        # -------------------------
+
+        self.graph_port = None
 
         # -------------------------
 
         self.connected_wires = []
 
-        self.setBrush(QBrush(QColor(80, 180, 255)))
-        self.setPen(QPen(Qt.black, 1))
+        self.setBrush(
+            QBrush(
+                QColor(
+                    80,
+                    180,
+                    255
+                )
+            )
+        )
+
+        self.setPen(
+            QPen(
+                Qt.black,
+                1
+            )
+        )
 
         self.setAcceptHoverEvents(True)
 
@@ -57,37 +81,64 @@ class PortItem(QGraphicsEllipseItem):
 
     # --------------------------------------------------
 
-    def add_wire(self, wire):
+    def add_wire(
+        self,
+        wire
+    ):
 
         if wire not in self.connected_wires:
-            self.connected_wires.append(wire)
+
+            self.connected_wires.append(
+                wire
+            )
 
     # --------------------------------------------------
 
-    def remove_wire(self, wire):
+    def remove_wire(
+        self,
+        wire
+    ):
 
         if wire in self.connected_wires:
-            self.connected_wires.remove(wire)
+
+            self.connected_wires.remove(
+                wire
+            )
 
     # --------------------------------------------------
 
     def update_connected_wires(self):
 
         for wire in self.connected_wires:
+
             wire.update_path()
 
     # --------------------------------------------------
 
-    def hoverEnterEvent(self, event):
+    def hoverEnterEvent(
+        self,
+        event
+    ):
 
-        self.setScale(1.3)
+        self.setScale(
+            1.3
+        )
 
-        super().hoverEnterEvent(event)
+        super().hoverEnterEvent(
+            event
+        )
 
     # --------------------------------------------------
 
-    def hoverLeaveEvent(self, event):
+    def hoverLeaveEvent(
+        self,
+        event
+    ):
 
-        self.setScale(1.0)
+        self.setScale(
+            1.0
+        )
 
-        super().hoverLeaveEvent(event)
+        super().hoverLeaveEvent(
+            event
+        )

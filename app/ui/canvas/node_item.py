@@ -11,17 +11,26 @@ from app.ui.canvas.port_item import PortItem
 
 
 class NodeItem(QGraphicsItem):
+    """
+    Visual node representing an HDL module.
+
+    This class only handles GUI behaviour.
+    It keeps a reference to the backend Graph NodeModel.
+    """
 
     PORT_SPACING = 25
     HEADER_HEIGHT = 35
     WIDTH = 170
     MARGIN = 15
 
-    def __init__(self, title):
+    def __init__(
+        self,
+        title
+    ):
         super().__init__()
 
         # ------------------------------------------------
-        # Logical Information
+        # GUI Identity
         # ------------------------------------------------
 
         self.node_id = str(uuid4())
@@ -29,6 +38,12 @@ class NodeItem(QGraphicsItem):
         self.module_name = title
 
         self.instance_name = ""
+
+        # ------------------------------------------------
+        # Backend Graph Model Reference
+        # ------------------------------------------------
+
+        self.graph_node = None
 
         # ------------------------------------------------
 
@@ -46,14 +61,32 @@ class NodeItem(QGraphicsItem):
             QGraphicsItem.ItemSendsGeometryChanges
         )
 
-        self.title_item = QGraphicsSimpleTextItem(title, self)
-        self.title_item.setFont(QFont("Arial", 10, QFont.Bold))
-        self.title_item.setBrush(Qt.white)
-        self.title_item.setPos(10, 8)
+        self.title_item = QGraphicsSimpleTextItem(
+            title,
+            self
+        )
+
+        self.title_item.setFont(
+            QFont(
+                "Arial",
+                10,
+                QFont.Bold
+            )
+        )
+
+        self.title_item.setBrush(
+            Qt.white
+        )
+
+        self.title_item.setPos(
+            10,
+            8
+        )
 
     # ---------------------------------------------------------
 
     def boundingRect(self):
+
         return QRectF(
             0,
             0,
@@ -63,17 +96,46 @@ class NodeItem(QGraphicsItem):
 
     # ---------------------------------------------------------
 
-    def paint(self, painter, option, widget):
+    def paint(
+        self,
+        painter,
+        option,
+        widget
+    ):
 
-        painter.setPen(QPen(Qt.black, 2))
-        painter.setBrush(QBrush(QColor(60, 60, 60)))
+        painter.setPen(
+            QPen(
+                Qt.black,
+                2
+            )
+        )
+
+        painter.setBrush(
+            QBrush(
+                QColor(
+                    60,
+                    60,
+                    60
+                )
+            )
+        )
+
         painter.drawRoundedRect(
             self.boundingRect(),
             8,
             8
         )
 
-        painter.setBrush(QBrush(QColor(70, 120, 180)))
+        painter.setBrush(
+            QBrush(
+                QColor(
+                    70,
+                    120,
+                    180
+                )
+            )
+        )
+
         painter.drawRoundedRect(
             0,
             0,
@@ -85,7 +147,10 @@ class NodeItem(QGraphicsItem):
 
     # ---------------------------------------------------------
 
-    def add_input_port(self, name):
+    def add_input_port(
+        self,
+        name
+    ):
 
         port = PortItem(
             name=name,
@@ -94,16 +159,28 @@ class NodeItem(QGraphicsItem):
             parent=self
         )
 
-        label = QGraphicsSimpleTextItem(name, self)
-        label.setPos(18, 0)
+        label = QGraphicsSimpleTextItem(
+            name,
+            self
+        )
 
-        self.input_ports.append((port, label))
+        self.input_ports.append(
+            (
+                port,
+                label
+            )
+        )
 
         self.update_layout()
 
+        return port
+
     # ---------------------------------------------------------
 
-    def add_output_port(self, name):
+    def add_output_port(
+        self,
+        name
+    ):
 
         port = PortItem(
             name=name,
@@ -112,11 +189,21 @@ class NodeItem(QGraphicsItem):
             parent=self
         )
 
-        label = QGraphicsSimpleTextItem(name, self)
+        label = QGraphicsSimpleTextItem(
+            name,
+            self
+        )
 
-        self.output_ports.append((port, label))
+        self.output_ports.append(
+            (
+                port,
+                label
+            )
+        )
 
         self.update_layout()
+
+        return port
 
     # ---------------------------------------------------------
 
@@ -141,13 +228,17 @@ class NodeItem(QGraphicsItem):
             len(self.output_ports)
         )
 
+        self.prepareGeometryChange()
+
         self.height = (
             self.HEADER_HEIGHT +
             total * self.PORT_SPACING +
             self.MARGIN
         )
 
-        for i, (port, label) in enumerate(self.input_ports):
+        for i, (port, label) in enumerate(
+            self.input_ports
+        ):
 
             y = (
                 self.HEADER_HEIGHT +
@@ -155,14 +246,19 @@ class NodeItem(QGraphicsItem):
                 i * self.PORT_SPACING
             )
 
-            port.setPos(0, y)
+            port.setPos(
+                0,
+                y
+            )
 
             label.setPos(
                 15,
                 y - 8
             )
 
-        for i, (port, label) in enumerate(self.output_ports):
+        for i, (port, label) in enumerate(
+            self.output_ports
+        ):
 
             y = (
                 self.HEADER_HEIGHT +
@@ -182,11 +278,13 @@ class NodeItem(QGraphicsItem):
                 y - 8
             )
 
-        self.prepareGeometryChange()
-
     # ---------------------------------------------------------
 
-    def itemChange(self, change, value):
+    def itemChange(
+        self,
+        change,
+        value
+    ):
 
         if change == QGraphicsItem.ItemPositionHasChanged:
 
@@ -196,4 +294,18 @@ class NodeItem(QGraphicsItem):
             for port, _ in self.output_ports:
                 port.update_connected_wires()
 
-        return super().itemChange(change, value)
+            #
+            # Synchronize backend graph node position
+            #
+
+            if self.graph_node is not None:
+
+                self.graph_node.set_position(
+                    value.x(),
+                    value.y()
+                )
+
+        return super().itemChange(
+            change,
+            value
+        )

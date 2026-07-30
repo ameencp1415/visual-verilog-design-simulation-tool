@@ -6,10 +6,19 @@ Central canvas widget.
 
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
-from app.graph.commands import AddNodeCommand, DeleteNodeCommand
+from app.graph.commands import (
+    AddNodeCommand,
+    DeleteNodeCommand,
+)
+
 from app.graph.models.node_model import NodeModel
-from app.graph.models.port_model import PortModel as GraphPortModel
-from app.graph.models.enums import PortDirection as GraphPortDirection
+from app.graph.models.port_model import (
+    PortModel as GraphPortModel,
+)
+from app.graph.models.enums import (
+    PortDirection as GraphPortDirection,
+)
+
 from app.graph.nodes.node_item import NodeItem
 from app.graph.scene.graphics_scene import GraphicsScene
 from app.graph.view.graphics_view import GraphicsView
@@ -19,10 +28,17 @@ class CanvasWidget(QWidget):
 
     DUPLICATE_OFFSET = 30
 
-    def __init__(self, undo_stack, clipboard, parent=None):
+    def __init__(
+        self,
+        undo_stack,
+        clipboard,
+        parent=None,
+    ):
+
         super().__init__(parent)
 
         self.undo_stack = undo_stack
+
         self.clipboard = clipboard
 
         self.repository = None
@@ -30,13 +46,18 @@ class CanvasWidget(QWidget):
         self._node_counter = 1
 
         self._create_widgets()
+
         self._create_layout()
 
     # --------------------------------------------------
     # Repository
     # --------------------------------------------------
 
-    def set_repository(self, repository):
+    def set_repository(
+        self,
+        repository,
+    ):
+
         self.repository = repository
 
     # --------------------------------------------------
@@ -58,12 +79,24 @@ class CanvasWidget(QWidget):
 
         layout = QVBoxLayout()
 
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(0)
+        layout.setContentsMargins(
+            0,
+            0,
+            0,
+            0,
+        )
 
-        layout.addWidget(self.view)
+        layout.setSpacing(
+            0
+        )
 
-        self.setLayout(layout)
+        layout.addWidget(
+            self.view
+        )
+
+        self.setLayout(
+            layout
+        )
 
     # --------------------------------------------------
     # Module Placement
@@ -79,10 +112,13 @@ class CanvasWidget(QWidget):
         if self.repository is None:
             return
 
-        module = self.repository.get_module(module_name)
+        module = self.repository.get_module(
+            module_name
+        )
 
         if module is None:
             return
+
 
         node_model = NodeModel(
             name=module.name,
@@ -92,8 +128,9 @@ class CanvasWidget(QWidget):
             y=y,
         )
 
+
         #
-        # HDL Port -> Graph Port conversion
+        # HDL Port -> Graph Port
         #
 
         for port in module.ports:
@@ -105,9 +142,28 @@ class CanvasWidget(QWidget):
                 ],
             )
 
-            node_model.add_port(graph_port)
+            node_model.add_port(
+                graph_port
+            )
 
-        node = NodeItem(node_model)
+
+        #
+        # Add to logical graph
+        #
+
+        self.scene.graph_model.add_node(
+            node_model
+        )
+
+
+        #
+        # Create visual node
+        #
+
+        node = NodeItem(
+            node_model
+        )
+
 
         self.undo_stack.push(
             AddNodeCommand(
@@ -116,10 +172,12 @@ class CanvasWidget(QWidget):
             )
         )
 
+
         self._node_counter += 1
 
+
     # --------------------------------------------------
-    # Manual Node (existing)
+    # Manual Node
     # --------------------------------------------------
 
     def add_node(self):
@@ -131,7 +189,20 @@ class CanvasWidget(QWidget):
             y=40 * self._node_counter,
         )
 
-        node = NodeItem(model)
+
+        #
+        # Add backend node
+        #
+
+        self.scene.graph_model.add_node(
+            model
+        )
+
+
+        node = NodeItem(
+            model
+        )
+
 
         self.undo_stack.push(
             AddNodeCommand(
@@ -140,7 +211,9 @@ class CanvasWidget(QWidget):
             )
         )
 
+
         self._node_counter += 1
+
 
     # --------------------------------------------------
 
@@ -157,6 +230,7 @@ class CanvasWidget(QWidget):
                 )
             )
 
+
     # --------------------------------------------------
     # Clipboard
     # --------------------------------------------------
@@ -167,15 +241,26 @@ class CanvasWidget(QWidget):
 
         for item in self.scene.selectedItems():
 
-            if hasattr(item, "node_model"):
-                models.append(item.node_model)
+            if hasattr(
+                item,
+                "node_model",
+            ):
 
-        self.clipboard.copy_nodes(models)
+                models.append(
+                    item.node_model
+                )
+
+        self.clipboard.copy_nodes(
+            models
+        )
+
 
     def cut_selected(self):
 
         self.copy_selected()
+
         self.delete_selected()
+
 
     def paste(self):
 
@@ -184,14 +269,26 @@ class CanvasWidget(QWidget):
         if not pasted:
             return
 
+
         self.scene.clearSelection()
+
 
         for model in pasted:
 
             model.x += self.DUPLICATE_OFFSET
+
             model.y += self.DUPLICATE_OFFSET
 
-            node = NodeItem(model)
+
+            self.scene.graph_model.add_node(
+                model
+            )
+
+
+            node = NodeItem(
+                model
+            )
+
 
             self.undo_stack.push(
                 AddNodeCommand(
@@ -200,19 +297,26 @@ class CanvasWidget(QWidget):
                 )
             )
 
-            node.setSelected(True)
 
-    # --------------------------------------------------
+            node.setSelected(
+                True
+            )
+
 
     def duplicate_selected(self):
 
         self.copy_selected()
+
         self.paste()
+
 
     # --------------------------------------------------
 
     def graphics_scene(self):
+
         return self.scene
 
+
     def graphics_view(self):
+
         return self.view
