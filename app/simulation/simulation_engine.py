@@ -18,7 +18,7 @@ class SimulationEngine:
 
     def __init__(
         self,
-        working_directory: str,
+        working_directory: str | Path,
     ) -> None:
 
         self.working_directory = Path(
@@ -29,8 +29,9 @@ class SimulationEngine:
 
     def compile(
         self,
-        top_file: str,
-        testbench_file: str,
+        top_file: str = "top.v",
+        testbench_file: str = "tb_top.v",
+        gate_library_file: str = "gate_library.v",
     ) -> subprocess.CompletedProcess:
 
         return subprocess.run(
@@ -39,6 +40,7 @@ class SimulationEngine:
                 "iverilog",
                 "-o",
                 "simulation.out",
+                gate_library_file,
                 top_file,
                 testbench_file,
             ],
@@ -68,4 +70,21 @@ class SimulationEngine:
             capture_output=True,
 
             text=True,
+        )
+
+    # ---------------------------------------------------------
+
+    def open_waveform(
+        self,
+        waveform_file: str = "wave.vcd",
+    ) -> subprocess.Popen:
+
+        return subprocess.Popen(
+
+            [
+                "gtkwave",
+                waveform_file,
+            ],
+
+            cwd=self.working_directory,
         )

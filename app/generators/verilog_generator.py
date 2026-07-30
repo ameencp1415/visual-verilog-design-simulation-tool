@@ -29,14 +29,62 @@ class VerilogGenerator:
 
         io = self._io_analyzer.analyze(circuit)
 
-        lines = []
+        lines: list[str] = []
 
         #
         # Module Header
         #
 
-        lines.append(f"module {module_name};")
+        port_list = []
+
+        port_list.extend(io.inputs.keys())
+        port_list.extend(io.outputs.keys())
+
+        if port_list:
+
+            lines.append(f"module {module_name}(")
+
+            for i, port in enumerate(port_list):
+
+                comma = "," if i != len(port_list) - 1 else ""
+
+                lines.append(
+                    f"    {port}{comma}"
+                )
+
+            lines.append(");")
+
+        else:
+
+            lines.append(f"module {module_name};")
+
         lines.append("")
+
+        #
+        # Input declarations
+        #
+
+        for name in io.inputs.values():
+
+            lines.append(
+                f"input {name};"
+            )
+
+        if io.inputs:
+            lines.append("")
+
+        #
+        # Output declarations
+        #
+
+        for name in io.outputs.values():
+
+            lines.append(
+                f"output {name};"
+            )
+
+        if io.outputs:
+            lines.append("")
 
         #
         # Wire declarations
@@ -53,6 +101,7 @@ class VerilogGenerator:
 
         self._generate_instances(
             circuit,
+            io,
             lines,
         )
 
@@ -84,11 +133,12 @@ class VerilogGenerator:
     def _generate_instances(
         self,
         circuit: Circuit,
+        io,
         lines: list[str],
     ) -> None:
 
         #
-        # Build lookup table:
+        # Lookup:
         # (instance_name, port_name) -> net_name
         #
 
@@ -106,7 +156,7 @@ class VerilogGenerator:
                 ] = net.name
 
         #
-        # Generate module instances
+        # Generate instances
         #
 
         for instance in circuit.instances:
@@ -120,13 +170,23 @@ class VerilogGenerator:
 
             for port in instance.module.ports:
 
-                signal = port_to_net.get(
-                    (
-                        instance.instance_name,
-                        port.name,
-                    ),
-                    "",
+                key = (
+                    instance.instance_name,
+                    port.name,
                 )
+
+                signal = port_to_net.get(key)
+
+                #
+                # Floating ports become
+                # top-level ports.
+                #
+
+                if signal is None:
+
+                    signal = (
+                        f"{instance.instance_name}_{port.name}"
+                    )
 
                 port_lines.append(
                     f"    .{port.name}({signal})"
