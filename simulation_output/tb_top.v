@@ -2,30 +2,30 @@
 
 module tb;
 
-reg u1_A;
-reg u1_B;
-reg u2_B;
+reg u4_A;
+reg u4_B;
+reg u5_B;
 
-wire u2_Y;
+wire u5_Y;
 
 top dut (
-    .u1_A(u1_A),
-    .u1_B(u1_B),
-    .u2_B(u2_B),
-    .u2_Y(u2_Y)
+    .u4_A(u4_A),
+    .u4_B(u4_B),
+    .u5_B(u5_B),
+    .u5_Y(u5_Y)
 );
 
 initial begin
-    u1_A = 0;
-    u1_B = 0;
-    u2_B = 0;
+    u4_A = 0;
+    u4_B = 0;
+    u5_B = 0;
 
     #10;
-    u1_A = 1;
+    u4_A = 1;
     #10;
-    u1_B = 1;
+    u4_B = 1;
     #10;
-    u2_B = 1;
+    u5_B = 1;
     #10;
 
     #20;

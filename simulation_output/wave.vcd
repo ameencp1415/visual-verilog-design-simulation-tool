@@ -1,5 +1,5 @@
 $date
-	Thu Jul 30 15:42:33 2026
+	Fri Aug 14 09:47:05 2026
 $end
 $version
 	Icarus Verilog
@@ -9,17 +9,17 @@ $timescale
 $end
 $scope module tb $end
 $scope module dut $end
-$var wire 1 ! u1_A $end
-$var wire 1 " u1_B $end
-$var wire 1 # u2_B $end
-$var wire 1 $ u2_Y $end
+$var wire 1 ! u4_A $end
+$var wire 1 " u4_B $end
+$var wire 1 # u5_B $end
+$var wire 1 $ u5_Y $end
 $var wire 1 % net_0 $end
-$scope module u1 $end
+$scope module u4 $end
 $var wire 1 ! A $end
 $var wire 1 " B $end
 $var wire 1 % Y $end
 $upscope $end
-$scope module u2 $end
+$scope module u5 $end
 $var wire 1 % A $end
 $var wire 1 # B $end
 $var wire 1 $ Y $end
@@ -33,18 +33,16 @@ $end
 #0
 $dumpvars
 1%
-0$
+1$
 0#
 0"
 0!
 $end
 #10000
+0%
 1!
 #20000
-1$
-0%
 1"
 #30000
-0$
 1#
 #60000
